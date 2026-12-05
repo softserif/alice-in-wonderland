@@ -45,14 +45,16 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 .scroll .view{display:block}
 .scroll .ch{position:relative;inset:auto;height:100vh;height:100svh}
 .scroll .bgw,.scroll .elw{will-change:transform}
-/* storybook cover: a flat Midjourney scene in black and white at the site's 16:9 size; the pink rabbit opens it */
+/* storybook cover: a flat Midjourney scene in black and white at the site's 16:9 size; the centred title opens it */
 #cover{position:fixed;inset:0;z-index:30;background:#000;overflow:hidden;transition:opacity .8s ease .5s}
-#cover .stage{transition:transform 1.3s cubic-bezier(.6,0,.2,1);transform-origin:45% 28%}
+#cover .stage{transition:transform 1.3s cubic-bezier(.6,0,.2,1);transform-origin:50% 50%}
 #cover.open{opacity:0;pointer-events:none}
 #cover.open .stage{transform:translate(-50%,-50%) scale(3.2)}
-.crabbit{position:absolute;left:41.2%;top:54.8%;width:5.5%;cursor:pointer;display:block}
-.crabbit img{width:100%;display:block}
-.crabbit:focus-visible{outline:3px solid #ffd0e0;outline-offset:4px}
+.ctitle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80%;text-align:center;color:#000;text-decoration:none;cursor:pointer;font-family:'Times New Roman',Times,serif}
+.ctitle h2{font-size:4.6cqw;font-weight:bold;line-height:1.1;margin:0;-webkit-text-stroke:.55cqw #fff;paint-order:stroke fill}
+.ctitle span{display:inline-block;margin-top:1.4cqw;padding:.3cqw .9cqw;background:#fff;font-size:1.3cqw;letter-spacing:.3em;text-decoration:underline}
+.ctitle:focus-visible{outline:3px solid #000;outline-offset:8px}
+#cover{cursor:pointer}
 body.covered{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#cover,#cover .stage{transition:none}}
 @media (prefers-reduced-motion:reduce){.scroll .bgw,.scroll .elw{transform:none!important}.shade{display:none}}
@@ -62,7 +64,7 @@ body.covered{overflow:hidden}
 
 <div id="cover" role="dialog" aria-label="Book cover">
  <div class="stage"><img class="bg" src="img/cover.webp" alt="Alice stands on a dark hill under a black moon as playing cards and a teapot swirl past giant mushrooms">
-  <a class="crabbit" href="#home" id="openBook"><img src="img/ch1-el.webp" alt="The White Rabbit. Open the book"></a>
+  <a class="ctitle" href="#home" id="openBook"><h2>Alice&#8217;s Adventures in Wonderland</h2><span class="blink">OPEN</span></a>
  </div>
 </div>
 <section id="home" class="view on">
@@ -180,11 +182,11 @@ addEventListener('keydown',e=>{
 // keep the current plate in place if the window changes size
 addEventListener('resize',()=>{if(mode==='scroll'&&lastChap)goScroll(lastChap,false)});
 addEventListener('resize',req);
-// the cover: shown on every fresh visit; the rabbit opens it
+// the cover: shown on every fresh visit; clicking the title (or anywhere on it) opens it
 const cover=document.getElementById('cover');
 if(location.hash&&location.hash!=='#home'){cover.remove()}else{
  body.classList.add('covered');
- document.getElementById('openBook').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();cover.classList.add('open');body.classList.remove('covered');setTimeout(()=>cover.remove(),reduce?0:1400)});
+ cover.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();cover.classList.add('open');body.classList.remove('covered');setTimeout(()=>cover.remove(),reduce?0:1400)});
 }
 setMode(mode);
 // warm the images so plates appear at once
