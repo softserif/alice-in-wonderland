@@ -36,11 +36,8 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 .grid span{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);line-height:1}
 .grid .cur{color:var(--cur)}
 /* the list inverts over the art: dark on white sky, light on black silhouettes */
-.grid{mix-blend-mode:difference}
+.mj .grid{mix-blend-mode:difference}
 .shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
-@media (max-aspect-ratio:6/5){
-  .stage{width:100vw;height:54.25vw}
-}
 /* every plate in one long page; only a click on a colour moves it */
 :root:has(body.scroll){scrollbar-width:none}
 .scroll::-webkit-scrollbar,:root:has(body.scroll)::-webkit-scrollbar{display:none}
@@ -58,7 +55,39 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 .ctitle:focus-visible{outline:3px solid #000;outline-offset:8px}
 #cover{cursor:pointer}
 body.covered{overflow:hidden}
-@media (prefers-reduced-motion:reduce){#cover,#cover .stage{transition:none}}
+/* hint: after a pause the coloured object glows and wobbles a little, so a first-time visitor knows where to click */
+.el.hint img{animation:hint 1.8s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes hint{0%,100%{transform:none;filter:drop-shadow(0 0 0 transparent)}30%{transform:rotate(-3deg) scale(1.05);filter:drop-shadow(0 0 1.1cqw var(--glow))}60%{transform:rotate(2deg) scale(1.03);filter:drop-shadow(0 0 .6cqw var(--glow))}}
+/* one line from the book under each plate */
+.line{position:absolute;left:0;right:0;bottom:4.5vh;margin:0;padding:0 6vw;text-align:center;font-style:italic;font-size:clamp(15px,1.55vw,28px);line-height:1.3;color:#fff;mix-blend-mode:difference;pointer-events:none}
+.line cite{display:block;font-style:normal;font-size:.62em;letter-spacing:.18em;margin-top:.5em;opacity:.8}
+/* phone title: on a tall screen only the current chapter is named */
+.ptitle{display:none;position:absolute;left:0;right:0;top:5vh;margin:0;text-align:center;font-size:clamp(15px,4.4vw,22px);color:#fff;mix-blend-mode:difference;pointer-events:none}
+/* sound: off until the visitor turns it on */
+#snd{position:fixed;right:14px;top:14px;z-index:20;width:40px;height:40px;padding:8px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;opacity:.75}
+#snd:hover,#snd:focus-visible{opacity:1}
+#snd svg{width:100%;height:100%;display:block}
+#snd .waves{display:none}#snd[aria-pressed=true] .waves{display:inline}#snd[aria-pressed=true] .cross{display:none}
+/* the loop: when XII sends you back to I, the cover comes back for a moment */
+#loop{position:fixed;inset:0;z-index:29;background:#000;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .7s ease}
+#loop.show{opacity:1;pointer-events:auto}
+#loop .stage{transition:transform 1.3s cubic-bezier(.6,0,.2,1);transform-origin:50% 50%}
+#loop.open{opacity:0;transition:opacity .8s ease .5s}
+#loop.open .stage{transform:translate(-50%,-50%) scale(3.2)}
+#loop .ctitle{cursor:default}
+/* phones and tall windows: the plate fills the height and slides sideways so its coloured object is on screen */
+@media (max-aspect-ratio:6/5){
+  .stage{width:184.33vh;height:100vh;top:0;transform:none;left:clamp(calc(100vw - 184.33vh),calc(50vw - var(--fx,50) * 1.8433vh),0px)}
+  #cover.open .stage,#loop.open .stage{transform:scale(3.2)}
+  .grid{display:none}
+  .ptitle{display:block}
+  #cover .stage,#loop .stage{left:clamp(calc(100vw - 184.33vh),calc(50vw - 50 * 1.8433vh),0px)}
+  .ctitle{position:fixed;left:6vw;top:50%;width:88vw;transform:translateY(-50%)}
+  .ctitle h2{font-size:9.5vw;-webkit-text-stroke:1.1vw #fff}
+  .ctitle span{font-size:3.4vw;margin-top:3vw;padding:.6vw 1.8vw}
+  .line{font-size:clamp(14px,4vw,19px);bottom:7vh}
+}
+@media (prefers-reduced-motion:reduce){#cover,#cover .stage,#loop,#loop .stage{transition:none}.el.hint img{animation:none;filter:drop-shadow(0 0 1cqw var(--glow))}}
 @media (prefers-reduced-motion:reduce){.scroll .bgw,.scroll .elw{transform:none!important}.shade{display:none}}
 </style>
 </head>
@@ -69,6 +98,12 @@ body.covered{overflow:hidden}
   <a class="ctitle" href="#home" id="openBook"><h2>Alice&#8217;s Adventures in Wonderland</h2><span class="blink">OPEN</span></a>
  </div>
 </div>
+<div id="loop" aria-hidden="true">
+ <div class="stage"><img class="bg" src="img/cover.webp" alt="">
+  <div class="ctitle"><h2>You fell into the loop.</h2><span>BACK TO THE BEGINNING</span></div>
+ </div>
+</div>
+<button id="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></g><g class="cross"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
 <section id="home" class="view on">
  <h1>Alice's Adventures in Wonderland</h1>
  <p><br>Follow the colors.</p>
@@ -86,27 +121,32 @@ const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 const colX=[15.55,35.4,57.36,82.3],rowY=[16.6,22.0,27.4];
 // faint list colour per plate, and the colour of the blinking current chapter
 const dark='#333',grey='#888',light='#d4d4d4';
-// element: left, top, width as percent of the plate (new Midjourney art, 2026-12-05; her originals are in img/original/)
+// one line from each chapter of Lewis Carroll's book (1865)
+const lines=[['Oh dear! Oh dear! I shall be too late!','The White Rabbit'],['Curiouser and curiouser!','Alice'],['Everybody has won, and all must have prizes.','The Dodo'],['It was much pleasanter at home.','Alice'],['Who are you?','The Caterpillar'],["We're all mad here.",'The Cheshire Cat'],['Why is a raven like a writing-desk?','The Hatter'],['Off with her head!','The Queen of Hearts'],['Take care of the sense, and the sounds will take care of themselves.','The Duchess'],["Will you, won't you, will you, won't you, will you join the dance?",'The Mock Turtle'],['The Queen of Hearts, she made some tarts, all on a summer day.','The White Rabbit'],["You're nothing but a pack of cards!",'Alice']];
+// the glow colour of each chapter's object, for the hint
+const glow=['#f8c4d4','#b8d6f8','#facca8','#fae88c','#b0e8c4','#facca8','#fae88c','#facca8','#f8c4d4','#b0e8c4','#fae88c','#fae88c'];
+// element: left, top, width as percent of the plate. mj: new Midjourney art (II, III, IV, V, VIII, IX); dir 'original/': her own 2021 plates (I, VI, VII, X, XI, XII), as she chose 2026-12-05
 const P=[
- {bg:'ch1-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[82.93,60.7,7.93],alt:'The White Rabbit'},
- {bg:'ch2-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[14.66,36.37,67.58],alt:'The pool of tears'},
- {bg:'ch3-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[51.33,26.08,30.33],alt:'The Mouse'},
- {bg:'ch4-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[50.7,0.0,49.24],alt:'Alice\'s giant hand'},
- {bg:'ch5-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[60.98,6.67,31.47],alt:'The Caterpillar'},
- {bg:'ch6-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[48.6,44.91,8.06],alt:'The baby turning into a pig'},
- {bg:'ch7-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[21.83,38.95,46.19],alt:'The teapot'},
- {bg:'ch8-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[30.27,13.1,43.78],alt:'The rose tree'},
- {bg:'ch9-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[14.21,59.77,13.77],alt:'The flamingo'},
- {bg:'ch10-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[27.41,40.0,18.15],alt:'The Mock Turtle'},
- {bg:'ch11-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[57.04,23.16,16.88],alt:'The yellow lady in court'},
- {bg:'ch12-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[0.13,0.0,85.28],alt:'The flying cards, back to the start'}];
+ {bg:'ch1-bg.webp',dir:'original/',faint:dark,cur:'#fff',el:[63.01,35.76,10.37],alt:'The White Rabbit'},
+ {mj:1,bg:'ch2-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[14.66,36.37,67.58],alt:'The pool of tears'},
+ {mj:1,bg:'ch3-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[51.33,26.08,30.33],alt:'The Mouse'},
+ {mj:1,bg:'ch4-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[40.16,0.0,59.77],alt:'Alice\'s giant hand'},
+ {mj:1,bg:'ch5-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[60.98,6.67,31.47],alt:'The Caterpillar'},
+ {bg:'ch6-bg.webp',dir:'original/',faint:grey,cur:'#fff',el:[23.39,56.16,13.11],alt:'The baby'},
+ {bg:'ch7-bg.webp',dir:'original/',faint:dark,cur:'#fff',el:[59.77,66.39,20.64],alt:'The teapot and cups'},
+ {mj:1,bg:'ch8-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[30.27,13.1,43.78],alt:'The rose tree'},
+ {mj:1,bg:'ch9-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[14.21,59.77,13.77],alt:'The flamingo'},
+ {bg:'ch10-bg.webp',dir:'original/',faint:grey,cur:'#fff',el:[64.81,55.39,19.71],alt:'The lobster'},
+ {bg:'ch11-bg.webp',dir:'original/',faint:grey,cur:'#fff',el:[43.62,53.58,20.80],alt:'The Hatter'},
+ {bg:'ch12-bg.gif',dir:'original/',faint:dark,cur:dark,el:[69.37,21.21,17.52],alt:'The way back to the start'}];
 const plates=document.getElementById('plates');
 plates.innerHTML=P.map((p,i)=>{
  const n=i+1,next=n%12+1;
  const grid=titles.map((t,j)=>`<span class="${j===i?'cur blink':''}" style="left:${colX[j%4]}%;top:${rowY[Math.floor(j/4)]}%">${roman[j]}. ${t}</span>`).join('');
- const link=p.el?`<a class="el" href="#ch${next}" style="left:${p.el[0]}%;top:${p.el[1]}%;width:${p.el[2]}%"><img src="img/ch${n}-el.webp" alt="${p.alt}. Go to chapter ${roman[next-1]}"></a>`
+ const link=p.el?`<a class="el" href="#ch${next}" style="left:${p.el[0]}%;top:${p.el[1]}%;width:${p.el[2]}%"><img src="img/${p.dir||''}ch${n}-el.webp" alt="${p.alt}. Go to chapter ${roman[next-1]}"></a>`
   :`<a class="el" href="#ch${next}" style="left:${p.spot[0]}%;top:${p.spot[1]}%;width:${p.spot[2]}%;height:${p.spot[3]}%;border-radius:50% 50% 0 0" aria-label="${p.alt}. Go to chapter ${roman[next-1]}"></a>`;
- return `<section id="ch${n}" class="view ch"><div class="stage" style="--faint:${p.faint};--cur:${p.cur}"><div class="bgw"><img class="bg" src="img/${p.bg}" alt=""></div><div class="elw">${link}</div><div class="grid" aria-label="Chapters">${grid}</div></div><div class="shade"></div></section>`;
+ const fx=p.el?p.el[0]+p.el[2]/2:p.spot[0]+p.spot[2]/2;
+ return `<section id="ch${n}" class="view ch${p.mj?' mj':''}"><div class="stage" style="--faint:${p.faint};--cur:${p.cur};--glow:${glow[i]};--fx:${fx.toFixed(1)}"><div class="bgw"><img class="bg" src="img/${p.dir||''}${p.bg}" alt=""></div><div class="elw">${link}</div><div class="grid" aria-label="Chapters">${grid}</div></div><div class="shade"></div><p class="ptitle cur blink">${roman[i]}. ${titles[i]}</p><p class="line">“${lines[i][0]}”<cite>${lines[i][1].toUpperCase()}</cite></p></section>`;
 }).join('');
 const body=document.body,home=document.getElementById('home');
 const secs=[...document.querySelectorAll('.ch')];
@@ -148,7 +188,16 @@ function frame(){
    elws[i].style.transform=`translateY(${(enter*30-cover*30).toFixed(2)}vh) scale(${(1-enter*.15).toFixed(3)})`;
   }
  });
- setTitle(cur);
+  setTitle(cur);
+ if(cur!==shown){shown=cur;armHint()}
+}
+// hint: chapter I on a first visit after 3 s; any chapter after 12 s without a click
+let shown=null,hintT=0,clickedOnce=sessionStorage.getItem('alice-clicked')==='1';
+function armHint(){
+ clearTimeout(hintT);document.querySelectorAll('.el.hint').forEach(e=>e.classList.remove('hint'));
+ if(!/^ch/.test(shown||''))return;
+ const el=document.querySelector('#'+shown+' .el');
+ hintT=setTimeout(()=>el&&el.classList.add('hint'),shown==='ch1'&&!clickedOnce?3000:12000);
 }
 let tick=false;
 const req=()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;frame()})}};
@@ -171,7 +220,10 @@ document.addEventListener('mousemove',e=>{const img=e.target.closest&&e.target.c
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');if(!a||mode!=='scroll')return;
  e.preventDefault();const id=a.getAttribute('href').slice(1);
- history.replaceState(null,'','#'+id);lastChap=id==='home'?null:id;goScroll(id,true);
+ if(a.classList.contains('el')){clickedOnce=true;sessionStorage.setItem('alice-clicked','1');clearTimeout(hintT);a.classList.remove('hint');snd.turn()}
+ history.replaceState(null,'','#'+id);lastChap=id==='home'?null:id;
+ if(a.closest('#ch12')&&id==='ch1'){fallLoop();return}
+ goScroll(id,true);
 });
 addEventListener('hashchange',()=>{mode==='scroll'?goScroll(idFromHash(),true):showClick()});
 addEventListener('scroll',req,{passive:true});
@@ -191,6 +243,40 @@ addEventListener('keydown',e=>{
  if(blocks(down)){e.preventDefault();return}
  if(down&&mode==='scroll'){e.preventDefault();scrollTo({top:Math.min(lockedFrom(),scrollY+(k==='ArrowDown'?40:innerHeight*.9)),behavior:'smooth'})}
 });
+// XII -> I: the cover returns for a moment with the news, then opens straight onto chapter I
+const loopEl=document.getElementById('loop');
+function fallLoop(){
+ snd.chime();
+ loopEl.classList.remove('open');loopEl.classList.add('show');
+ setTimeout(()=>{goScroll('ch1',false)},reduce?0:750);
+ setTimeout(()=>{loopEl.classList.add('open')},reduce?1600:2300);
+ setTimeout(()=>{loopEl.classList.remove('show','open')},reduce?1700:3700);
+}
+// sound, drawn in the browser: a paper page turn on each click and a quiet music-box loop; off by default
+const snd=(()=>{
+ const btn=document.getElementById('snd');let ac=null,master=null,on=false,timer=0,step=0,next=0;
+ const notes=[69,76,72,76,67,74,71,74,65,72,69,72,64,71,68,71].map(m=>440*2**((m-69)/12));
+ function ctx(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;master.connect(ac.destination)}return ac}
+ function bell(f,t,v){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);
+  const g2=ac.createGain();g2.gain.value=.25;o.connect(g);o2.connect(g2).connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+1.7)}
+ function sched(){while(next<ac.currentTime+.6){bell(notes[step%16],next,step%4===0?.5:.32);step++;next+=.46}}
+ function start(){ctx();ac.resume();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(.09,ac.currentTime,.4);next=ac.currentTime+.1;clearInterval(timer);timer=setInterval(sched,150);sched()}
+ function stop(){if(!ac)return;master.gain.setTargetAtTime(0,ac.currentTime,.25);clearInterval(timer)}
+ function set(v){on=v;btn.setAttribute('aria-pressed',v);btn.setAttribute('aria-label',v?'Sound on':'Sound off');try{localStorage.setItem('alice-sound',v?'on':'off')}catch(_){}v?start():stop()}
+ btn.addEventListener('click',e=>{e.stopPropagation();set(!on)});
+ document.addEventListener('visibilitychange',()=>{if(!on||!ac)return;document.hidden?ac.suspend():ac.resume()});
+ // a remembered "on" waits for the first click, since browsers only play sound after one
+ if(localStorage.getItem('alice-sound')==='on'){btn.setAttribute('aria-pressed','true');addEventListener('pointerdown',()=>{if(!on)set(true)},{once:true})}
+ function turn(){if(!on)return;const t=ac.currentTime,len=.32,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='bandpass';f.Q.value=.8;
+  f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(3200,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.6,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  src.connect(f).connect(g).connect(master);src.start(t)}
+ function chime(){if(!on)return;const t=ac.currentTime;[88,84,81,76,72,69,64,57].forEach((m,i)=>bell(440*2**((m-69)/12),t+i*.11,.45))}
+ return {turn,chime};
+})();
 // keep the current plate in place if the window changes size
 addEventListener('resize',()=>{if(mode==='scroll'&&lastChap)goScroll(lastChap,false)});
 addEventListener('resize',req);
@@ -202,7 +288,7 @@ if(location.hash&&location.hash!=='#home'){cover.remove()}else{
 }
 setMode(mode);
 // warm the images so plates appear at once
-P.forEach((p,i)=>{const a=new Image();a.src='img/'+p.bg;if(p.el){const b=new Image();b.src=`img/ch${i+1}-el.webp`}});
+P.forEach((p,i)=>{const d=p.dir||'',a=new Image();a.src='img/'+d+p.bg;if(p.el){const b=new Image();b.src=`img/${d}ch${i+1}-el.webp`}});
 }
 </script>
 </body>
