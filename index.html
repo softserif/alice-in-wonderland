@@ -161,7 +161,7 @@ plates.innerHTML=P.map((p,i)=>{
  return `<section id="ch${n}" class="view ch"><div class="stage" style="--fx:${fx.toFixed(1)}"><div class="bgw"><img class="lay" src="img/gpt/ch${n}.webp" alt=""></div><div class="elw">${link}</div></div><header class="chead"><p class="num">CHAPTER ${roman[i]}</p><h2>${titles[i]}</h2><p class="excerpt">${excerpts[i]}</p></header></section>`;
 }).join('')
  // the ending page, after XII; the story stops here
- +`<section id="ch13" class="view ch end"><div class="stage" style="--fx:${END.fx}"><div class="bgw"><img class="lay" src="img/gpt/end.webp" alt="${END.alt}"></div></div><header class="chead"><p class="num">THE END</p><h2>${END.title}</h2><p class="excerpt">${END.text}</p></header></section>`;
+ +`<section id="ch13" class="view ch end"><div class="stage" style="--fx:${END.fx}"><div class="bgw"><img class="lay" src="img/gpt/end.webp" alt="${END.alt}"></div><div class="elw"><a class="el" href="#home" aria-label="Her sister\u2019s book. Back to the title page"></a></div></div><header class="chead"><p class="num">THE END</p><h2>${END.title}</h2><p class="excerpt">${END.text}</p></header></section>`;
 const body=document.body,home=document.getElementById('home');
 const secs=[...document.querySelectorAll('.ch')];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -220,6 +220,7 @@ document.addEventListener('mousemove',e=>{const a=e.target.closest&&e.target.clo
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');if(!a||mode!=='scroll')return;
  e.preventDefault();const id=a.getAttribute('href').slice(1);
+ if(a.closest('#ch13')){goHome();return}
  history.replaceState(null,'','#'+(id==='ch13'?'end':id));lastChap=id==='home'?null:id;
  goScroll(id,false);
 });
@@ -259,7 +260,8 @@ map.addEventListener('click',e=>{const li=e.target.closest('li.seen');if(li)star
 document.getElementById('beginBtn').addEventListener('click',()=>startAt(1));
 cover.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();paintMap();cover.classList.add('open');contents.classList.add('show')});
 // HOME: the title page returns; the book underneath goes back to chapter I
-document.getElementById('homeLink').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();body.classList.add('covered');contents.classList.remove('show');cover.classList.remove('open');history.replaceState(null,'',location.pathname+location.search);document.title="Alice's Adventures in Wonderland";goScroll('ch1',false);lastChap='ch1'});
+document.getElementById('homeLink').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();goHome()});
+function goHome(){body.classList.add('covered');contents.classList.remove('show');cover.classList.remove('open');history.replaceState(null,'',location.pathname+location.search);document.title="Alice's Adventures in Wonderland";goScroll('ch1',false);lastChap='ch1'}
 if(location.hash&&location.hash!=='#home'){cover.classList.add('open')}else body.classList.add('covered');
 setMode(mode);
 // warm the images so plates appear at once
