@@ -85,13 +85,8 @@ body.covered{overflow:hidden}
   .ctitle .howto{font-size:4vw;max-width:80vw;margin-top:5vw}
   .ctitle span.go{font-size:3.6vw;margin-top:5vw;padding:1vw 3vw}
 }
-/* paper theatre: each plate is cut into back, middle and front layers that shift a little with the mouse */
-.lay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
-.el{will-change:transform}
-@media (hover:hover) and (pointer:fine) and (min-aspect-ratio:6/5){
-  .stage{transform:translate(-50%,-50%) scale(1.04)}
-  #cover.open .stage,#loop.open .stage{transform:translate(-50%,-50%) scale(3.3)}
-}
+/* each plate is stacked from its back, middle and front layers */
+.lay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media (prefers-reduced-motion:reduce){#cover,#cover .stage,#loop,#loop .stage{transition:none}.el.hint img{animation:none;filter:drop-shadow(0 0 1cqw var(--glow))}}
 @media (prefers-reduced-motion:reduce){.scroll .bgw,.scroll .elw{transform:none!important}.shade{display:none}}
 </style>
@@ -295,19 +290,6 @@ if(location.hash&&location.hash!=='#home'){cover.remove()}else{
  cover.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();cover.classList.add('open');body.classList.remove('covered');setTimeout(()=>cover.remove(),reduce?0:1400)});
 }
 setMode(mode);
-// paper theatre: layers follow the mouse, the front ones furthest (in cqw of the plate)
-const fine=matchMedia('(hover:hover) and (pointer:fine) and (min-aspect-ratio:6/5)');
-const depth={l0:.25,l1:.75,l2:1.5},elDepth=1.1;
-let px=0,py=0,cx=0,cy=0,pAnim=0;
-function stageNow(){const c=document.getElementById('cover');if(c&&!c.classList.contains('open'))return c.querySelector('.stage');return shown&&/^ch/.test(shown)?document.querySelector('#'+shown+' .stage'):null}
-function paint(){
- pAnim=0;cx+=(px-cx)*.07;cy+=(py-cy)*.07;
- const st=stageNow();
- if(st){st.querySelectorAll('.lay').forEach(l=>{const d=depth[[...l.classList].find(c=>depth[c])];l.style.transform=`translate3d(${(-cx*d).toFixed(3)}cqw,${(-cy*d*.6).toFixed(3)}cqw,0)`});
-  const el=st.querySelector('.el');if(el)el.style.transform=`translate3d(${(-cx*elDepth).toFixed(3)}cqw,${(-cy*elDepth*.6).toFixed(3)}cqw,0)`}
- if(Math.abs(px-cx)>.002||Math.abs(py-cy)>.002)pAnim=requestAnimationFrame(paint);
-}
-if(!reduce)addEventListener('mousemove',e=>{if(!fine.matches)return;px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1;if(!pAnim)pAnim=requestAnimationFrame(paint)},{passive:true});
 // warm the images so plates appear at once
 P.forEach((p,i)=>{[0,1,2].forEach(l=>{const a=new Image();a.src=`img/gpt/layers/ch${i+1}-l${l}.webp`});const b=new Image();b.src=`img/gpt/ch${i+1}-el.webp`});
 }
