@@ -96,6 +96,9 @@ body.light #homeLink{color:#000}
 }
 /* each plate is stacked from its back, middle and front layers */
 .lay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* a short silent loop plays over each still once it can; the still stays underneath as the fallback */
+.vid{opacity:0}.vid.ready{opacity:1}
+@media (prefers-reduced-motion:reduce){.vid{display:none}}
 </style>
 </head>
 <body>
@@ -158,7 +161,7 @@ plates.innerHTML=P.map((p,i)=>{
  const n=i+1,next=n+1;
  const link=`<a class="el" href="#ch${next}" aria-label="${p.alt}. ${n<12?'Go to chapter '+roman[next-1]:'Go to the end'}"></a>`;
  const fx=p.el[0]+p.el[2]/2;
- return `<section id="ch${n}" class="view ch"><div class="stage" style="--fx:${fx.toFixed(1)}"><div class="bgw"><img class="lay" src="img/gpt/ch${n}.webp" alt=""></div><div class="elw">${link}</div></div><header class="chead"><p class="num">CHAPTER ${roman[i]}</p><h2>${titles[i]}</h2><p class="excerpt">${excerpts[i]}</p></header></section>`;
+ return `<section id="ch${n}" class="view ch"><div class="stage" style="--fx:${fx.toFixed(1)}"><div class="bgw"><img class="lay" src="img/gpt/ch${n}.webp" alt=""><video class="lay vid" data-src="video/ch${n}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div><div class="elw">${link}</div></div><header class="chead"><p class="num">CHAPTER ${roman[i]}</p><h2>${titles[i]}</h2><p class="excerpt">${excerpts[i]}</p></header></section>`;
 }).join('')
  // the ending page, after XII; the story stops here
  +`<section id="ch13" class="view ch end"><div class="stage" style="--fx:${END.fx}"><div class="bgw"><img class="lay" src="img/gpt/end.webp" alt="${END.alt}"></div><div class="elw"><a class="el" href="#home" aria-label="Her sister\u2019s book. Back to the title page"></a></div></div><header class="chead"><p class="num">THE END</p><h2>${END.title}</h2><p class="excerpt">${END.text}</p></header></section>`;
@@ -264,6 +267,13 @@ document.getElementById('homeLink').addEventListener('click',e=>{e.preventDefaul
 function goHome(){body.classList.add('covered');contents.classList.remove('show');cover.classList.remove('open');history.replaceState(null,'',location.pathname+location.search);document.title="Alice's Adventures in Wonderland";goScroll('ch1',false);lastChap='ch1'}
 if(location.hash&&location.hash!=='#home'){cover.classList.add('open')}else body.classList.add('covered');
 setMode(mode);
+// silent loops: load and play only the chapter on screen (and the next one), pause the rest
+const vids=[...document.querySelectorAll('.vid')];
+vids.forEach(v=>{v.addEventListener('playing',()=>v.classList.add('ready'),{once:true});v.addEventListener('error',()=>v.remove(),{once:true})});
+const playFor=id=>{if(reduce)return;const n=/^ch(\d+)$/.test(id||'')?+id.slice(2):0;
+ vids.forEach((v,i)=>{if(!v.isConnected)return;const k=i+1;
+  if(k===n||k===n+1){if(!v.src){v.src=v.dataset.src;v.addEventListener('error',()=>v.remove(),{once:true})}if(k===n)v.play().catch(()=>{});else v.pause()}else if(!v.paused)v.pause()})};
+let lastVid=null;setInterval(()=>{const id=body.classList.contains('covered')?'none':lastChap;if(id!==lastVid){lastVid=id;playFor(id)}},400);
 // warm the images so plates appear at once
 P.forEach((p,i)=>{const a=new Image();a.src=`img/gpt/ch${i+1}.webp`});
 }
