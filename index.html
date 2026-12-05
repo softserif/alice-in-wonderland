@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alice's Adventures in Wonderland</title>
+<style>
+/* VOICE christina's own 2021 project, rebuilt as it was: no restyle
+   IDEA a loop of twelve chapter plates; the one coloured thing on each plate is the way on
+   PICTURE her silhouette plates, full screen, with her pastel element on top
+   COLOUR black, grey and white plates; pastel pink, peach, mint and butter elements
+   TYPE Times, as in the original
+   LAYOUT plate covers the window at the original's proportions; chapter list over the top third.
+   Scroll mode: the plates sit one under the next; a click on the colour scrolls the page down to the next plate, its element moving faster than its background.
+   Free scrolling is blocked past the home page: the colours are the only way on */
+html,body{margin:0;height:100%;background:#000}
+body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;overflow-x:hidden}
+.view{display:none}
+.view.on{display:block}
+/* home */
+#home{min-height:100%;text-align:center;padding:7vw 8px 4vw;box-sizing:border-box;font-size:max(16px,2.08vw)}
+#home h1{font-size:2em;margin:.67em 0;line-height:1.15}
+#home p{margin:0 0 1.05em;line-height:1.15}
+#home a{color:#fff}
+.blink{animation:blink 2s steps(1,end) infinite}
+@keyframes blink{50%{visibility:hidden}}
+/* chapter plate */
+.ch{position:fixed;inset:0;overflow:hidden;background:#000}
+.stage{position:absolute;left:50%;top:50%;width:max(100vw,184.33vh);height:max(54.25vw,100vh);transform:translate(-50%,-50%);container-type:size}
+.stage .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.bgw,.elw{position:absolute;inset:0;pointer-events:none}
+.el{position:absolute;display:block;cursor:pointer;pointer-events:auto}
+.el img{display:block;width:100%;height:auto}
+.el:focus-visible{outline:3px solid #ffd0e0;outline-offset:4px}
+.grid{position:absolute;inset:0;pointer-events:none;font-size:1.43cqw;color:var(--faint)}
+.grid span{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);line-height:1}
+.grid .cur{color:var(--cur)}
+.shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+@media (max-aspect-ratio:6/5){
+  .stage{width:100vw;height:54.25vw}
+}
+/* every plate in one long page; only a click on a colour moves it */
+:root:has(body.scroll){scrollbar-width:none}
+.scroll::-webkit-scrollbar,:root:has(body.scroll)::-webkit-scrollbar{display:none}
+.scroll .view{display:block}
+.scroll .ch{position:relative;inset:auto;height:100vh;height:100svh}
+.scroll .bgw,.scroll .elw{will-change:transform}
+@media (prefers-reduced-motion:reduce){.scroll .bgw,.scroll .elw{transform:none!important}.shade{display:none}}
+</style>
+</head>
+<body>
+
+<section id="home" class="view on">
+ <h1>Alice's Adventures in Wonderland</h1>
+ <p><br>Follow the colors.</p>
+ <p>You</p><p>will</p><p>fall</p><p>into</p><p>a</p><p>loop</p><p>.</p>
+ <p class="blink"><a href="#ch1">START</a></p>
+</section>
+
+<div id="plates"></div>
+
+<script>
+{
+const titles=['Down the Rabbit-Hole','The Pool of Tears','A Caucus Race and a Long Tale','The Rabbit Sends in a Little Bill','Advice from a Caterpiller','Pig and Pepper','A Mad Tea Party','The Queens Croquet Ground','The Mock Turtles Story','The Lobster Quadrille','Who Stole The Tarts',"Alice's Evidence"];
+const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+// column centres and row centres, measured from the recording (percent of the plate)
+const colX=[15.55,35.4,57.36,82.3],rowY=[13.8,22.0,30.1];
+// faint list colour per plate, and the colour of the blinking current chapter
+const dark='#333',grey='#888',light='#d4d4d4';
+// element: left, top, width as percent of the plate (measured from the recording)
+const P=[
+ {bg:'ch1-bg.webp',faint:dark,cur:'#fff',el:[63.01,35.76,10.37],alt:'The White Rabbit'},
+ {bg:'ch2-bg.webp',faint:light,cur:'#000',spot:[28.9,74.7,54.4,30],alt:'The pool of tears'},
+ {bg:'ch3-bg.webp',faint:grey,cur:'#fff',el:[70.28,36.86,17.21],alt:'The Mouse'},
+ {bg:'ch4-bg.webp',faint:grey,cur:'#fff',el:[58.95,39.40,17.44],alt:"Alice's hand"},
+ {bg:'ch5-bg.webp',faint:grey,cur:'#fff',el:[58.23,56.10,27.90],alt:'The Caterpillar'},
+ {bg:'ch6-bg.webp',faint:grey,cur:'#fff',el:[23.39,56.16,13.11],alt:'The baby'},
+ {bg:'ch7-bg.webp',faint:dark,cur:'#fff',el:[59.77,66.39,20.64],alt:'The teapot and cups'},
+ {bg:'ch8-bg.webp',faint:dark,cur:'#fff',el:[45.93,44.61,33.76],alt:'A gardener card'},
+ {bg:'ch9-bg.webp',faint:light,cur:'#000',el:[64.21,41.6,20.55],alt:'The flamingo'},
+ {bg:'ch10-bg.webp',faint:grey,cur:'#fff',el:[64.81,55.39,19.71],alt:'The lobster'},
+ {bg:'ch11-bg.webp',faint:grey,cur:'#fff',el:[43.62,53.58,20.80],alt:'The Hatter'},
+ {bg:'ch12-bg.gif',faint:dark,cur:dark,el:[69.37,21.21,17.52],alt:'The way back to the start'}];
+const plates=document.getElementById('plates');
+plates.innerHTML=P.map((p,i)=>{
+ const n=i+1,next=n%12+1;
+ const grid=titles.map((t,j)=>`<span class="${j===i?'cur blink':''}" style="left:${colX[j%4]}%;top:${rowY[Math.floor(j/4)]}%">${roman[j]}. ${t}</span>`).join('');
+ const link=p.el?`<a class="el" href="#ch${next}" style="left:${p.el[0]}%;top:${p.el[1]}%;width:${p.el[2]}%"><img src="img/ch${n}-el.webp" alt="${p.alt}. Go to chapter ${roman[next-1]}"></a>`
+  :`<a class="el" href="#ch${next}" style="left:${p.spot[0]}%;top:${p.spot[1]}%;width:${p.spot[2]}%;height:${p.spot[3]}%;border-radius:50% 50% 0 0" aria-label="${p.alt}. Go to chapter ${roman[next-1]}"></a>`;
+ return `<section id="ch${n}" class="view ch"><div class="stage" style="--faint:${p.faint};--cur:${p.cur}"><div class="bgw"><img class="bg" src="img/${p.bg}" alt=""></div><div class="elw">${link}</div><div class="grid" aria-label="Chapters">${grid}</div></div><div class="shade"></div></section>`;
+}).join('');
+const body=document.body,home=document.getElementById('home');
+const secs=[...document.querySelectorAll('.ch')];
+const bgws=secs.map(s=>s.querySelector('.bgw')),elws=secs.map(s=>s.querySelector('.elw')),shades=secs.map(s=>s.querySelector('.shade'));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mode='scroll';
+const H=()=>secs[0].offsetHeight||innerHeight;
+// in scroll mode, where chapter n sits fully in place
+const topOf=n=>home.offsetHeight+(n-1)*H();
+const idFromHash=()=>{const h=location.hash.slice(1);return /^ch([1-9]|1[0-2])$/.test(h)?h:'home'};
+const setTitle=id=>{document.title=id==='home'?"Alice's Adventures in Wonderland":titles[+id.slice(2)-1]};
+function showClick(){
+ const id=idFromHash();
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+ setTitle(id);scrollTo(0,0);
+}
+// a visible, eased scroll down to the next chapter
+let anim=0;
+function goScroll(id,smooth){
+ const y=id==='home'?0:topOf(+id.slice(2));
+ cancelAnimationFrame(anim);
+ if(!smooth||reduce){scrollTo(0,y);return}
+ const y0=scrollY,d=y-y0,dur=Math.min(1800,700+Math.abs(d)/innerHeight*120),t0=performance.now();
+ const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+ const step=now=>{const t=Math.min(1,(now-t0)/dur);scrollTo(0,y0+d*ease(t));if(t<1)anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step);
+}
+function frame(){
+ if(mode!=='scroll')return;
+ const vh=innerHeight;let cur='home';
+ secs.forEach((s,i)=>{
+  // how far this plate still has to travel before it is in place (1 = just below the screen, 0 = in place)
+  const enter=Math.min(1,Math.max(0,(topOf(i+1)-scrollY)/vh));
+  // how much the next plate has covered this one (0..1)
+  const cover=i<11?Math.min(1,Math.max(0,1-(topOf(i+2)-scrollY)/vh)):0;
+  if(enter<.5)cur='ch'+(i+1);
+  if(reduce)return;
+  if(enter>0||cover>0||Math.abs(scrollY-topOf(i+1))<vh*2){
+   elws[i].style.transform=`translateY(${(enter*30-cover*30).toFixed(2)}vh) scale(${(1-enter*.15).toFixed(3)})`;
+  }
+ });
+ setTitle(cur);
+}
+let tick=false;
+const req=()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;frame()})}};
+function setMode(m,keep){
+ mode=m;body.classList.toggle('scroll',m==='scroll');
+ if(m==='click'){bgws.concat(elws).forEach(e=>e.style.transform='');shades.forEach(e=>e.style.opacity=0);showClick()}
+ else{document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));const t=keep||idFromHash();lastChap=t==='home'?null:t;goScroll(t,false);frame()}
+}
+// a click on a coloured element, or START: in scroll mode glide there instead of jumping
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');if(!a||mode!=='scroll')return;
+ e.preventDefault();const id=a.getAttribute('href').slice(1);
+ history.replaceState(null,'','#'+id);lastChap=id==='home'?null:id;goScroll(id,true);
+});
+addEventListener('hashchange',()=>{mode==='scroll'?goScroll(idFromHash(),true):showClick()});
+addEventListener('scroll',req,{passive:true});
+// visitors move on only by clicking the colours: no free scrolling past the home page
+let lastChap=null;
+const lockedFrom=()=>Math.max(0,home.offsetHeight-innerHeight);
+const blocks=down=>mode==='scroll'&&(scrollY>lockedFrom()+1||(down&&scrollY>=lockedFrom()-1));
+addEventListener('wheel',e=>{if(mode!=='scroll')return;if(blocks(e.deltaY>0)){e.preventDefault();return}
+ if(e.deltaY>0&&scrollY+e.deltaY>lockedFrom()){e.preventDefault();scrollTo(0,lockedFrom())}},{passive:false});
+let ty=0;
+addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(blocks(ty-e.touches[0].clientY>0))e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{
+ const k=e.key;if(!['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(k))return;
+ if(e.target.closest&&e.target.closest('button,a')&&k===' ')return;
+ const down=!['ArrowUp','PageUp','Home'].includes(k);
+ if(blocks(down)){e.preventDefault();return}
+ if(down&&mode==='scroll'){e.preventDefault();scrollTo({top:Math.min(lockedFrom(),scrollY+(k==='ArrowDown'?40:innerHeight*.9)),behavior:'smooth'})}
+});
+// keep the current plate in place if the window changes size
+addEventListener('resize',()=>{if(mode==='scroll'&&lastChap)goScroll(lastChap,false)});
+addEventListener('resize',req);
+setMode(mode);
+// warm the images so plates appear at once
+P.forEach((p,i)=>{const a=new Image();a.src='img/'+p.bg;if(p.el){const b=new Image();b.src=`img/ch${i+1}-el.webp`}});
+}
+</script>
+</body>
+</html>
