@@ -13,6 +13,7 @@ Open `index.html` in a browser. No build step or server needed.
 ## Files
 
 - `index.html` – the whole site (HTML, CSS and JavaScript)
-- `img/gpt/chN-bg.webp` – chapter backgrounds; `img/gpt/chN-el.webp` – the clickable coloured objects (only their coloured pixels respond to clicks)
-- `img/gpt/layers/` – the back, middle and front layers each scene is stacked from
+- `img/gpt/chN.webp` – the chapter pictures, kept whole
+- `img/gpt/chN-hit.png` – a hidden mask of each picture's coloured object; only clicks inside it move on
+- `img/gpt/layers/cover-l*.webp` – the title page picture
 - `img/gpt/cover.webp` – the title page
