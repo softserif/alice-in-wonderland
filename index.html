@@ -42,7 +42,7 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 .scroll .ch{position:relative;inset:auto;height:100vh;height:100svh}
 /* storybook cover: a flat Midjourney scene in black and white at the site's 16:9 size; the centred title opens it */
 #cover{position:fixed;inset:0;z-index:30;background:#000;overflow:hidden}
-#cover.open{opacity:0;pointer-events:none}
+#cover.open{display:none}
 .ctitle{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);width:46%;text-align:center;color:#fff;text-decoration:none;cursor:pointer;font-family:'Times New Roman',Times,serif;text-shadow:0 0 1.2cqw rgba(0,0,0,.35)}
 .ctitle h2{font-size:4.6cqw;font-weight:normal;line-height:1.05;margin:0}
 .ctitle .by{display:block;margin-top:1cqw;font-size:1.15cqw;letter-spacing:.35em}
@@ -51,22 +51,46 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 .ctitle:focus-visible{outline:3px solid #000;outline-offset:8px}
 #cover{cursor:pointer}
 body.covered{overflow:hidden}
+/* contents: its own framed page after the title page; chapters you have read are in colour and open that chapter */
+#contents{position:fixed;inset:0;z-index:28;background:#000;overflow:hidden;display:none}
+#contents.show{display:block}
+.toc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58%;color:#fff;text-align:center;font-family:'Times New Roman',Times,serif}
+.toc h2{margin:0;font-size:2.7cqw;font-weight:normal;letter-spacing:.06em}
+.toc .rule{display:block;width:7cqw;height:1px;margin:1.1cqw auto 1.6cqw;background:#fff;opacity:.5}
+.map{display:grid;grid-template-columns:1fr 1fr;column-gap:3.2cqw;row-gap:.75cqw;margin:0;padding:0;list-style:none;text-align:left}
+.map button{all:unset;display:flex;align-items:center;gap:1cqw;width:100%;cursor:default;font-size:1.22cqw;line-height:1.15}
+.map img{flex:none;width:2.9cqw;height:2.9cqw;border-radius:50%;object-fit:cover;filter:grayscale(1);opacity:.3}
+.map .r{flex:none;width:2.6cqw;font-size:.85em;letter-spacing:.12em}
+.map .t{opacity:.4}
+.map li.seen img{filter:none;opacity:1}
+.map li.seen .t{opacity:1}
+.map li.seen button{cursor:pointer}
+.map li.seen button:hover .t{text-decoration:underline;text-underline-offset:.3em}
+.map li.seen button:focus-visible{outline:1px solid #fff;outline-offset:4px}
+.toc .note{margin:1.6cqw 0 0;font-size:1cqw;font-style:italic;opacity:.8}
+.toc .go{all:unset;display:inline-block;margin-top:1.1cqw;font-size:1.05cqw;letter-spacing:.4em;cursor:pointer}
+.toc .go:hover{text-decoration:underline;text-underline-offset:.35em}
+.toc .go:focus-visible{outline:1px solid #fff;outline-offset:6px}
+/* HOME: back to the title page from any chapter */
+#homeLink{position:fixed;right:64px;top:24px;z-index:20;color:#fff;mix-blend-mode:difference;text-decoration:none;font-family:'Times New Roman',Times,serif;font-size:clamp(12px,.85vw,15px);letter-spacing:.34em}
+#homeLink:hover{text-decoration:underline;text-underline-offset:.35em}
+body.covered #homeLink{display:none}
 /* sound: off until the visitor turns it on */
 #snd{position:fixed;right:14px;top:14px;z-index:20;width:40px;height:40px;padding:8px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;opacity:.75}
 #snd:hover,#snd:focus-visible{opacity:1}
 #snd svg{width:100%;height:100%;display:block}
 #snd .waves{display:none}#snd[aria-pressed=true] .waves{display:inline}#snd[aria-pressed=true] .cross{display:none}
-/* the loop: when XII sends you back to I, the cover comes back for a moment */
-#loop{position:fixed;inset:0;z-index:29;background:#000;overflow:hidden;opacity:0;pointer-events:none}
-#loop.show{opacity:1;pointer-events:auto}
-#loop.open{opacity:0}
-#loop .ctitle{cursor:default}
 /* phones and tall windows: the plate fills the height and slides sideways so its coloured object is on screen */
 @media (max-aspect-ratio:6/5){
   .stage{width:177.78vh;height:100vh;top:0;transform:none;left:clamp(calc(100vw - 177.78vh),calc(50vw - var(--fx,50) * 1.7778vh),0px)}
   .chead{left:4vw;right:4vw;top:2.5vh;width:auto;font-size:13px;padding:.9em 3.4em .9em 1.1em}
   .chead h2{font-size:1.65em}
-  #cover .stage,#loop .stage{left:clamp(calc(100vw - 177.78vh),calc(50vw - 50 * 1.7778vh),0px)}
+  #cover .stage,#contents .stage{left:clamp(calc(100vw - 177.78vh),calc(50vw - 50 * 1.7778vh),0px)}
+  .toc{position:fixed;width:84vw;top:50%}
+  .toc h2{font-size:7vw}.toc .rule{width:18vw;margin:3vw auto 4vw}
+  .map{grid-template-columns:1fr;row-gap:1.6vw}.map button{font-size:3.3vw;gap:2.4vw}.map img{width:7vw;height:7vw}.map .r{width:7vw}
+  .toc .note{font-size:3.2vw;margin-top:4vw}.toc .go{font-size:3.4vw;margin-top:3vw}
+  #homeLink{top:auto;bottom:20px;right:20px}
   .ctitle{position:fixed;left:6vw;top:50%;width:88vw;transform:translateY(-50%);text-shadow:0 0 3vw rgba(0,0,0,.6)}
   .ctitle h2{font-size:10vw}
   .ctitle .by{font-size:3.2vw;margin-top:2.5vw}
@@ -82,16 +106,19 @@ body.covered{overflow:hidden}
 <div id="cover" role="dialog" aria-label="Title page">
  <div class="stage" role="img" aria-label="Alice stands in a moonlit meadow framed by trees and bellflowers, watching the pink White Rabbit run past with his pocket watch"><img class="lay l0" src="img/gpt/layers/cover-l0.webp" alt=""><img class="lay l1" src="img/gpt/layers/cover-l1.webp" alt=""><img class="lay l2" src="img/gpt/layers/cover-l2.webp" alt="">
   <a class="ctitle" href="#ch1" id="openBook"><h2>Alice&#8217;s Adventures<br>in Wonderland</h2><span class="by">LEWIS CARROLL</span>
-   <p class="howto">Follow the colours. On every page one thing is in colour: click it to fall into the next chapter. There is no scrolling. After chapter XII you fall into a loop.</p>
+   <p class="howto">Follow the colours. On every page one thing is in colour: click it to fall into the next chapter. After chapter XII, Alice wakes up.</p>
    <span class="go">START</span></a>
  </div>
 </div>
-<div id="loop" aria-hidden="true">
- <div class="stage"><img class="bg" src="img/gpt/cover.webp" alt="">
-  <div class="ctitle"><h2>You fell into the loop.</h2><span class="go">BACK TO CHAPTER I</span></div>
+<button id="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></g><g class="cross"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
+<div id="contents" role="dialog" aria-label="Contents">
+ <div class="stage"><img class="lay" src="img/gpt/contents.webp" alt="">
+  <div class="toc"><h2>Contents</h2><span class="rule"></span><ol class="map" id="map"></ol>
+   <p class="note">Chapters you have read are in colour; click one to return to it.</p>
+   <button type="button" class="go" id="beginBtn">BEGIN AT CHAPTER I</button></div>
  </div>
 </div>
-<button id="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></g><g class="cross"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
+<a id="homeLink" href="#title">HOME</a>
 <section id="home" class="view"></section>
 
 <div id="plates"></div>
@@ -128,22 +155,26 @@ const P=[
  {el:[74.45,44.93,15.93],alt:'The Mock Turtle'},
  {el:[46.63,45.67,17.72],alt:'The Hatter'},
  {el:[57.35,24.66,24.93],alt:'The way back to the start'}];
+const END={title:'Wake Up, Alice Dear',fx:77.3,alt:'Alice asleep with her head in her sister\u2019s lap on the riverbank; the sister\u2019s book is the one thing in colour',
+ text:"\u2018Wake up, Alice dear!\u2019 said her sister; \u2018Why, what a long sleep you\u2019ve had!\u2019 \u2018Oh, I\u2019ve had such a curious dream!\u2019 said Alice, and she told her sister all these strange Adventures of hers."};
 const plates=document.getElementById('plates');
 plates.innerHTML=P.map((p,i)=>{
- const n=i+1,next=n%12+1;
- const link=`<a class="el" href="#ch${next}" aria-label="${p.alt}. Go to chapter ${roman[next-1]}"></a>`;
+ const n=i+1,next=n+1;
+ const link=`<a class="el" href="#ch${next}" aria-label="${p.alt}. ${n<12?'Go to chapter '+roman[next-1]:'Go to the end'}"></a>`;
  const fx=p.el[0]+p.el[2]/2;
  return `<section id="ch${n}" class="view ch"><div class="stage" style="--fx:${fx.toFixed(1)}"><div class="bgw"><img class="lay" src="img/gpt/ch${n}.webp" alt=""></div><div class="elw">${link}</div></div><header class="chead"><p class="num">CHAPTER ${roman[i]}</p><h2>${titles[i]}</h2><p class="excerpt">${excerpts[i]}</p></header></section>`;
-}).join('');
+}).join('')
+ // the ending page, after XII; the story stops here
+ +`<section id="ch13" class="view ch end"><div class="stage" style="--fx:${END.fx}"><div class="bgw"><img class="lay" src="img/gpt/end.webp" alt="${END.alt}"></div></div><header class="chead"><p class="num">THE END</p><h2>${END.title}</h2><p class="excerpt">${END.text}</p></header></section>`;
 const body=document.body,home=document.getElementById('home');
 const secs=[...document.querySelectorAll('.ch')];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let mode='scroll';
+let mode='scroll',visit=()=>{};
 const H=()=>secs[0].offsetHeight||innerHeight;
 // in scroll mode, where chapter n sits fully in place
 const topOf=n=>home.offsetHeight+(n-1)*H();
-const idFromHash=()=>{const h=location.hash.slice(1);return /^ch([1-9]|1[0-2])$/.test(h)?h:'home'};
-const setTitle=id=>{document.title=id==='home'?"Alice's Adventures in Wonderland":titles[+id.slice(2)-1]};
+const idFromHash=()=>{const h=location.hash.slice(1);return h==='end'?'ch13':/^ch([1-9]|1[0-3])$/.test(h)?h:'home'};
+const setTitle=id=>{document.title=id==='home'?"Alice's Adventures in Wonderland":id==='ch13'?'The End':titles[+id.slice(2)-1]};
 function showClick(){
  const id=idFromHash();
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
@@ -169,6 +200,7 @@ function frame(){
   if(enter<.5)cur='ch'+(i+1);
  });
   setTitle(cur);
+ if(!body.classList.contains('covered')&&/^ch([1-9]|1[0-2])$/.test(cur))visit(+cur.slice(2));
 }
 let tick=false;
 const req=()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;frame()})}};
@@ -192,8 +224,7 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');if(!a||mode!=='scroll')return;
  e.preventDefault();const id=a.getAttribute('href').slice(1);
  if(a.classList.contains('el')){snd.turn()}
- history.replaceState(null,'','#'+id);lastChap=id==='home'?null:id;
- if(a.closest('#ch12')&&id==='ch1'){fallLoop();return}
+ history.replaceState(null,'','#'+(id==='ch13'?'end':id));lastChap=id==='home'?null:id;
  goScroll(id,false);
 });
 addEventListener('hashchange',()=>{mode==='scroll'?goScroll(idFromHash(),false):showClick()});
@@ -214,14 +245,6 @@ addEventListener('keydown',e=>{
  if(blocks(down)){e.preventDefault();return}
  if(down&&mode==='scroll'){e.preventDefault();scrollTo({top:Math.min(lockedFrom(),scrollY+(k==='ArrowDown'?40:innerHeight*.9)),behavior:'auto'})}
 });
-// XII -> I: the cover returns for a moment with the news, then opens straight onto chapter I
-const loopEl=document.getElementById('loop');
-function fallLoop(){
- snd.chime();
- loopEl.classList.remove('open');loopEl.classList.add('show');
- goScroll('ch1',false);
- setTimeout(()=>{loopEl.classList.remove('show','open')},2200);
-}
 // sound, drawn in the browser: a paper page turn on each click and a quiet music-box loop; off by default
 const snd=(()=>{
  const btn=document.getElementById('snd');let ac=null,master=null,on=false,timer=0,step=0,next=0;
@@ -251,11 +274,22 @@ const snd=(()=>{
 addEventListener('resize',()=>{if(mode==='scroll'&&lastChap)goScroll(lastChap,false)});
 addEventListener('resize',req);
 // the cover: shown on every fresh visit; clicking the title (or anywhere on it) opens it
-const cover=document.getElementById('cover');
-if(location.hash&&location.hash!=='#home'){cover.remove()}else{
- body.classList.add('covered');
- cover.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();cover.classList.add('open');body.classList.remove('covered');cover.remove()});
-}
+const cover=document.getElementById('cover'),contents=document.getElementById('contents');
+// chapters read, kept in this browser, light up on the contents page
+const seen=new Set((()=>{try{return JSON.parse(localStorage.getItem('alice-pc-seen')||'[]')}catch(_){return[]}})());
+const map=document.getElementById('map');
+map.innerHTML=roman.map((r,i)=>`<li data-n="${i+1}"><button type="button" tabindex="-1"><img src="img/gpt/ch${i+1}-thumb.webp" alt=""><span class="r">${r}</span><span class="t">${titles[i]}</span></button></li>`).join('');
+function paintMap(){map.querySelectorAll('li').forEach(li=>{const on=seen.has(+li.dataset.n);li.classList.toggle('seen',on);const b=li.querySelector('button');b.tabIndex=on?0:-1;b.setAttribute('aria-disabled',!on)})}
+visit=n=>{if(!seen.has(n)){seen.add(n);try{localStorage.setItem('alice-pc-seen',JSON.stringify([...seen]))}catch(_){}paintMap()}};
+paintMap();
+// title page -> contents page -> the book at chapter n
+function startAt(n){const id='ch'+n;history.replaceState(null,'','#'+id);lastChap=id;body.classList.remove('covered');contents.classList.remove('show');goScroll(id,false);frame()}
+map.addEventListener('click',e=>{const li=e.target.closest('li.seen');if(li)startAt(+li.dataset.n)});
+document.getElementById('beginBtn').addEventListener('click',()=>startAt(1));
+cover.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();paintMap();cover.classList.add('open');contents.classList.add('show')});
+// HOME: the title page returns; the book underneath goes back to chapter I
+document.getElementById('homeLink').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();body.classList.add('covered');contents.classList.remove('show');cover.classList.remove('open');history.replaceState(null,'',location.pathname+location.search);document.title="Alice's Adventures in Wonderland";goScroll('ch1',false);lastChap='ch1'});
+if(location.hash&&location.hash!=='#home'){cover.classList.add('open')}else body.classList.add('covered');
 setMode(mode);
 // warm the images so plates appear at once
 P.forEach((p,i)=>{const a=new Image();a.src=`img/gpt/ch${i+1}.webp`});
