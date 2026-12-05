@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alice's Adventures in Wonderland</title>
 <style>
-/* VOICE christina's own 2021 project, rebuilt as it was: no restyle
+/* VOICE christina's own 2021 project, rebuilt with her ChatGPT plates (made from her originals)
    IDEA a loop of twelve chapter plates; the one coloured thing on each plate is the way on
    PICTURE her silhouette plates, full screen, with her pastel element on top
    COLOUR black, grey and white plates; pastel pink, peach, mint and butter elements
    TYPE Times, as in the original
-   LAYOUT plate covers the window at the original's proportions; chapter list over the top third.
+   LAYOUT plate covers the window at 16:9; chapter name and a short excerpt in a card at the top left.
    Scroll mode: the plates sit one under the next; a click on the colour scrolls the page down to the next plate, its element moving faster than its background.
    Free scrolling is blocked past the home page: the colours are the only way on */
 html,body{margin:0;height:100%;background:#000}
@@ -18,7 +18,7 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 .view{display:none}
 .view.on{display:block}
 /* home */
-#home{min-height:100%;text-align:center;padding:7vw 8px 4vw;box-sizing:border-box;font-size:max(16px,2.08vw)}
+#home{display:none!important;min-height:100%;text-align:center;padding:7vw 8px 4vw;box-sizing:border-box;font-size:max(16px,2.08vw)}
 #home h1{font-size:2em;margin:.67em 0;line-height:1.15}
 #home p{margin:0 0 1.05em;line-height:1.15}
 #home a{color:#fff}
@@ -26,17 +26,17 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 @keyframes blink{50%{visibility:hidden}}
 /* chapter plate */
 .ch{position:fixed;inset:0;overflow:hidden;background:#000}
-.stage{position:absolute;left:50%;top:50%;width:max(100vw,184.33vh);height:max(54.25vw,100vh);transform:translate(-50%,-50%);container-type:size}
+.stage{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);container-type:size}
 .stage .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .bgw,.elw{position:absolute;inset:0;pointer-events:none}
 .el{position:absolute;display:block;cursor:pointer;pointer-events:auto}
 .el img{display:block;width:100%;height:auto}
 .el:focus-visible{outline:3px solid #ffd0e0;outline-offset:4px}
-.grid{position:absolute;inset:0;pointer-events:none;font-size:1.43cqw;color:var(--faint)}
-.grid span{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);line-height:1}
-.grid .cur{color:var(--cur)}
-/* the list inverts over the art: dark on white sky, light on black silhouettes */
-.mj .grid{mix-blend-mode:difference}
+/* top left: the chapter's number and name, and a few lines from it */
+.chead{position:absolute;left:3vw;top:3.2vh;z-index:2;width:min(30vw,430px);box-sizing:border-box;padding:1.1em 1.35em 1.2em;background:rgba(0,0,0,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;pointer-events:none;font-size:clamp(13px,.98vw,17px)}
+.chead .num{margin:0;font-size:.78em;letter-spacing:.32em}
+.chead h2{margin:.25em 0 .7em;font-size:2.05em;font-weight:normal;line-height:1.08}
+.chead .excerpt{margin:0;line-height:1.5}
 .shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 /* every plate in one long page; only a click on a colour moves it */
 :root:has(body.scroll){scrollbar-width:none}
@@ -49,20 +49,17 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 #cover .stage{transition:transform 1.3s cubic-bezier(.6,0,.2,1);transform-origin:50% 50%}
 #cover.open{opacity:0;pointer-events:none}
 #cover.open .stage{transform:translate(-50%,-50%) scale(3.2)}
-.ctitle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80%;text-align:center;color:#000;text-decoration:none;cursor:pointer;font-family:'Times New Roman',Times,serif}
-.ctitle h2{font-size:4.6cqw;font-weight:bold;line-height:1.1;margin:0;-webkit-text-stroke:.55cqw #fff;paint-order:stroke fill}
-.ctitle span{display:inline-block;margin-top:1.4cqw;padding:.3cqw .9cqw;background:#fff;font-size:1.3cqw;letter-spacing:.3em;text-decoration:underline}
+.ctitle{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);width:46%;text-align:center;color:#fff;text-decoration:none;cursor:pointer;font-family:'Times New Roman',Times,serif;text-shadow:0 0 1.2cqw rgba(0,0,0,.35)}
+.ctitle h2{font-size:4.6cqw;font-weight:normal;line-height:1.05;margin:0}
+.ctitle .by{display:block;margin-top:1cqw;font-size:1.15cqw;letter-spacing:.35em}
+.ctitle .howto{margin:2.2cqw auto 0;max-width:34cqw;font-size:1.2cqw;line-height:1.5;font-style:italic}
+.ctitle span.go{display:inline-block;margin-top:1.8cqw;padding:.35cqw 1.1cqw;background:#fff;color:#000;text-shadow:none;font-size:1.2cqw;letter-spacing:.3em}
 .ctitle:focus-visible{outline:3px solid #000;outline-offset:8px}
 #cover{cursor:pointer}
 body.covered{overflow:hidden}
 /* hint: after a pause the coloured object glows and wobbles a little, so a first-time visitor knows where to click */
 .el.hint img{animation:hint 1.8s ease-in-out infinite;transform-origin:50% 80%}
 @keyframes hint{0%,100%{transform:none;filter:drop-shadow(0 0 0 transparent)}30%{transform:rotate(-3deg) scale(1.05);filter:drop-shadow(0 0 1.1cqw var(--glow))}60%{transform:rotate(2deg) scale(1.03);filter:drop-shadow(0 0 .6cqw var(--glow))}}
-/* one line from the book under each plate */
-.line{position:absolute;left:0;right:0;bottom:4.5vh;margin:0;padding:0 6vw;text-align:center;font-style:italic;font-size:clamp(15px,1.55vw,28px);line-height:1.3;color:#fff;mix-blend-mode:difference;pointer-events:none}
-.line cite{display:block;font-style:normal;font-size:.62em;letter-spacing:.18em;margin-top:.5em;opacity:.8}
-/* phone title: on a tall screen only the current chapter is named */
-.ptitle{display:none;position:absolute;left:0;right:0;top:5vh;margin:0;text-align:center;font-size:clamp(15px,4.4vw,22px);color:#fff;mix-blend-mode:difference;pointer-events:none}
 /* sound: off until the visitor turns it on */
 #snd{position:fixed;right:14px;top:14px;z-index:20;width:40px;height:40px;padding:8px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;opacity:.75}
 #snd:hover,#snd:focus-visible{opacity:1}
@@ -77,15 +74,23 @@ body.covered{overflow:hidden}
 #loop .ctitle{cursor:default}
 /* phones and tall windows: the plate fills the height and slides sideways so its coloured object is on screen */
 @media (max-aspect-ratio:6/5){
-  .stage{width:184.33vh;height:100vh;top:0;transform:none;left:clamp(calc(100vw - 184.33vh),calc(50vw - var(--fx,50) * 1.8433vh),0px)}
+  .stage{width:177.78vh;height:100vh;top:0;transform:none;left:clamp(calc(100vw - 177.78vh),calc(50vw - var(--fx,50) * 1.7778vh),0px)}
   #cover.open .stage,#loop.open .stage{transform:scale(3.2)}
-  .grid{display:none}
-  .ptitle{display:block}
-  #cover .stage,#loop .stage{left:clamp(calc(100vw - 184.33vh),calc(50vw - 50 * 1.8433vh),0px)}
-  .ctitle{position:fixed;left:6vw;top:50%;width:88vw;transform:translateY(-50%)}
-  .ctitle h2{font-size:9.5vw;-webkit-text-stroke:1.1vw #fff}
-  .ctitle span{font-size:3.4vw;margin-top:3vw;padding:.6vw 1.8vw}
-  .line{font-size:clamp(14px,4vw,19px);bottom:7vh}
+  .chead{left:4vw;right:4vw;top:2.5vh;width:auto;font-size:13px;padding:.9em 3.4em .9em 1.1em}
+  .chead h2{font-size:1.65em}
+  #cover .stage,#loop .stage{left:clamp(calc(100vw - 177.78vh),calc(50vw - 50 * 1.7778vh),0px)}
+  .ctitle{position:fixed;left:6vw;top:50%;width:88vw;transform:translateY(-50%);text-shadow:0 0 3vw rgba(0,0,0,.6)}
+  .ctitle h2{font-size:10vw}
+  .ctitle .by{font-size:3.2vw;margin-top:2.5vw}
+  .ctitle .howto{font-size:4vw;max-width:80vw;margin-top:5vw}
+  .ctitle span.go{font-size:3.6vw;margin-top:5vw;padding:1vw 3vw}
+}
+/* paper theatre: each plate is cut into back, middle and front layers that shift a little with the mouse */
+.lay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.el{will-change:transform}
+@media (hover:hover) and (pointer:fine) and (min-aspect-ratio:6/5){
+  .stage{transform:translate(-50%,-50%) scale(1.04)}
+  #cover.open .stage,#loop.open .stage{transform:translate(-50%,-50%) scale(3.3)}
 }
 @media (prefers-reduced-motion:reduce){#cover,#cover .stage,#loop,#loop .stage{transition:none}.el.hint img{animation:none;filter:drop-shadow(0 0 1cqw var(--glow))}}
 @media (prefers-reduced-motion:reduce){.scroll .bgw,.scroll .elw{transform:none!important}.shade{display:none}}
@@ -93,60 +98,63 @@ body.covered{overflow:hidden}
 </head>
 <body>
 
-<div id="cover" role="dialog" aria-label="Book cover">
- <div class="stage"><img class="bg" src="img/cover.webp" alt="Alice stands on a dark hill under a black moon as playing cards and a teapot swirl past giant mushrooms">
-  <a class="ctitle" href="#home" id="openBook"><h2>Alice&#8217;s Adventures in Wonderland</h2><span class="blink">OPEN</span></a>
+<div id="cover" role="dialog" aria-label="Title page">
+ <div class="stage" role="img" aria-label="Alice stands in a moonlit meadow framed by trees and bellflowers, watching the pink White Rabbit run past with his pocket watch"><img class="lay l0" src="img/gpt/layers/cover-l0.webp" alt=""><img class="lay l1" src="img/gpt/layers/cover-l1.webp" alt=""><img class="lay l2" src="img/gpt/layers/cover-l2.webp" alt="">
+  <a class="ctitle" href="#ch1" id="openBook"><h2>Alice&#8217;s Adventures<br>in Wonderland</h2><span class="by">LEWIS CARROLL</span>
+   <p class="howto">Follow the colours. On every page one thing is in colour: click it to fall into the next chapter. There is no scrolling. After chapter XII you fall into a loop.</p>
+   <span class="go">START</span></a>
  </div>
 </div>
 <div id="loop" aria-hidden="true">
- <div class="stage"><img class="bg" src="img/cover.webp" alt="">
-  <div class="ctitle"><h2>You fell into the loop.</h2><span>BACK TO THE BEGINNING</span></div>
+ <div class="stage"><img class="bg" src="img/gpt/cover.webp" alt="">
+  <div class="ctitle"><h2>You fell into the loop.</h2><span class="go">BACK TO CHAPTER I</span></div>
  </div>
 </div>
 <button id="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></g><g class="cross"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
-<section id="home" class="view on">
- <h1>Alice's Adventures in Wonderland</h1>
- <p><br>Follow the colors.</p>
- <p>You</p><p>will</p><p>fall</p><p>into</p><p>a</p><p>loop</p><p>.</p>
- <p class="blink"><a href="#ch1">START</a></p>
-</section>
+<section id="home" class="view"></section>
 
 <div id="plates"></div>
 
 <script>
 {
-const titles=['Down the Rabbit-Hole','The Pool of Tears','A Caucus Race and a Long Tale','The Rabbit Sends in a Little Bill','Advice from a Caterpiller','Pig and Pepper','A Mad Tea Party','The Queens Croquet Ground','The Mock Turtles Story','The Lobster Quadrille','Who Stole The Tarts',"Alice's Evidence"];
+const titles=['Down the Rabbit-Hole','The Pool of Tears','A Caucus-Race and a Long Tale','The Rabbit Sends in a Little Bill','Advice from a Caterpillar','Pig and Pepper','A Mad Tea-Party',"The Queen's Croquet-Ground","The Mock Turtle's Story",'The Lobster Quadrille','Who Stole the Tarts?',"Alice's Evidence"];
 const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-// column centres and row centres, measured from the recording (percent of the plate)
-const colX=[15.55,35.4,57.36,82.3],rowY=[16.6,22.0,27.4];
-// faint list colour per plate, and the colour of the blinking current chapter
-const dark='#333',grey='#888',light='#d4d4d4';
-// one line from each chapter of Lewis Carroll's book (1865)
-const lines=[['Oh dear! Oh dear! I shall be too late!','The White Rabbit'],['Curiouser and curiouser!','Alice'],['Everybody has won, and all must have prizes.','The Dodo'],['It was much pleasanter at home.','Alice'],['Who are you?','The Caterpillar'],["We're all mad here.",'The Cheshire Cat'],['Why is a raven like a writing-desk?','The Hatter'],['Off with her head!','The Queen of Hearts'],['Take care of the sense, and the sounds will take care of themselves.','The Duchess'],["Will you, won't you, will you, won't you, will you join the dance?",'The Mock Turtle'],['The Queen of Hearts, she made some tarts, all on a summer day.','The White Rabbit'],["You're nothing but a pack of cards!",'Alice']];
+// a few lines from each chapter of Lewis Carroll's book (1865, public domain)
+const excerpts=[
+ "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, ‘and what is the use of a book,’ thought Alice, ‘without pictures or conversations?’",
+ "‘Curiouser and curiouser!’ cried Alice (she was so much surprised, that for the moment she quite forgot how to speak good English); ‘now I’m opening out like the largest telescope that ever was! Good-bye, feet!’",
+ "However, when they had been running half an hour or so, and were quite dry again, the Dodo suddenly called out ‘The race is over!’ and they all crowded round it, panting, and asking, ‘But who has won?’",
+ "‘It was much pleasanter at home,’ thought poor Alice, ‘when one wasn’t always growing larger and smaller, and being ordered about by mice and rabbits.’",
+ "The Caterpillar and Alice looked at each other for some time in silence: at last the Caterpillar took the hookah out of its mouth, and addressed her in a languid, sleepy voice. ‘Who are you?’ said the Caterpillar.",
+ "‘But I don’t want to go among mad people,’ Alice remarked. ‘Oh, you can’t help that,’ said the Cat: ‘we’re all mad here. I’m mad. You’re mad.’",
+ "‘Take some more tea,’ the March Hare said to Alice, very earnestly. ‘I’ve had nothing yet,’ Alice replied in an offended tone, ‘so I can’t take more.’",
+ "A large rose-tree stood near the entrance of the garden: the roses growing on it were white, but there were three gardeners at it, busily painting them red.",
+ "‘Very true,’ said the Duchess: ‘flamingoes and mustard both bite. And the moral of that is—“Birds of a feather flock together.”’",
+ "‘Will you walk a little faster?’ said a whiting to a snail. ‘There’s a porpoise close behind us, and he’s treading on my tail.’",
+ "The King and Queen of Hearts were seated on their throne when they arrived, with a great crowd assembled about them. ‘Give your evidence,’ said the King; ‘and don’t be nervous, or I’ll have you executed on the spot.’",
+ "‘Who cares for you?’ said Alice, (she had grown to her full size by this time.) ‘You’re nothing but a pack of cards!’ At this the whole pack rose up into the air, and came flying down upon her."];
 // the glow colour of each chapter's object, for the hint
 const glow=['#f8c4d4','#b8d6f8','#facca8','#fae88c','#b0e8c4','#facca8','#fae88c','#facca8','#f8c4d4','#b0e8c4','#fae88c','#fae88c'];
-// element: left, top, width as percent of the plate. mj: new Midjourney art (II, III, IV, V, VIII, IX); dir 'original/': her own 2021 plates (I, VI, VII, X, XI, XII), as she chose 2026-12-05
+// element: left, top, width as percent of the plate. All twelve plates are her ChatGPT set (2026-12-05), made from her originals
 const P=[
- {bg:'ch1-bg.webp',dir:'original/',faint:dark,cur:'#fff',el:[63.01,35.76,10.37],alt:'The White Rabbit'},
- {mj:1,bg:'ch2-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[14.66,36.37,67.58],alt:'The pool of tears'},
- {mj:1,bg:'ch3-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[51.33,26.08,30.33],alt:'The Mouse'},
- {mj:1,bg:'ch4-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[40.16,0.0,59.77],alt:'Alice\'s giant hand'},
- {mj:1,bg:'ch5-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[60.98,6.67,31.47],alt:'The Caterpillar'},
- {bg:'ch6-bg.webp',dir:'original/',faint:grey,cur:'#fff',el:[23.39,56.16,13.11],alt:'The baby'},
- {bg:'ch7-bg.webp',dir:'original/',faint:dark,cur:'#fff',el:[59.77,66.39,20.64],alt:'The teapot and cups'},
- {mj:1,bg:'ch8-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[30.27,13.1,43.78],alt:'The rose tree'},
- {mj:1,bg:'ch9-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[14.21,59.77,13.77],alt:'The flamingo'},
- {bg:'ch10-bg.webp',dir:'original/',faint:grey,cur:'#fff',el:[64.81,55.39,19.71],alt:'The lobster'},
- {bg:'ch11-bg.webp',dir:'original/',faint:grey,cur:'#fff',el:[43.62,53.58,20.80],alt:'The Hatter'},
- {bg:'ch12-bg.gif',dir:'original/',faint:dark,cur:dark,el:[69.37,21.21,17.52],alt:'The way back to the start'}];
+ {el:[59.13,52.38,10.58],alt:'The White Rabbit'},
+ {el:[5.77,68.62,88.74],alt:'The pool of tears'},
+ {el:[85.03,70.45,5.49],alt:'The Mouse'},
+ {el:[44.85,32.97,34.13],alt:'Alice\'s giant arm'},
+ {el:[49.24,5.74,31.04],alt:'The Caterpillar'},
+ {el:[41.96,56.41,7.76],alt:'The baby that turns into a pig'},
+ {el:[44.23,53.36,18.34],alt:'The teapot'},
+ {el:[61.88,36.63,31.46],alt:'The gardener painting the roses'},
+ {el:[56.04,68.01,11.74],alt:'The flamingo'},
+ {el:[74.45,44.93,15.93],alt:'The Mock Turtle'},
+ {el:[46.63,45.67,17.72],alt:'The Hatter'},
+ {el:[57.35,24.66,24.93],alt:'The way back to the start'}];
 const plates=document.getElementById('plates');
 plates.innerHTML=P.map((p,i)=>{
  const n=i+1,next=n%12+1;
- const grid=titles.map((t,j)=>`<span class="${j===i?'cur blink':''}" style="left:${colX[j%4]}%;top:${rowY[Math.floor(j/4)]}%">${roman[j]}. ${t}</span>`).join('');
- const link=p.el?`<a class="el" href="#ch${next}" style="left:${p.el[0]}%;top:${p.el[1]}%;width:${p.el[2]}%"><img src="img/${p.dir||''}ch${n}-el.webp" alt="${p.alt}. Go to chapter ${roman[next-1]}"></a>`
-  :`<a class="el" href="#ch${next}" style="left:${p.spot[0]}%;top:${p.spot[1]}%;width:${p.spot[2]}%;height:${p.spot[3]}%;border-radius:50% 50% 0 0" aria-label="${p.alt}. Go to chapter ${roman[next-1]}"></a>`;
- const fx=p.el?p.el[0]+p.el[2]/2:p.spot[0]+p.spot[2]/2;
- return `<section id="ch${n}" class="view ch${p.mj?' mj':''}"><div class="stage" style="--faint:${p.faint};--cur:${p.cur};--glow:${glow[i]};--fx:${fx.toFixed(1)}"><div class="bgw"><img class="bg" src="img/${p.dir||''}${p.bg}" alt=""></div><div class="elw">${link}</div><div class="grid" aria-label="Chapters">${grid}</div></div><div class="shade"></div><p class="ptitle cur blink">${roman[i]}. ${titles[i]}</p><p class="line">“${lines[i][0]}”<cite>${lines[i][1].toUpperCase()}</cite></p></section>`;
+ const link=`<a class="el" href="#ch${next}" style="left:${p.el[0]}%;top:${p.el[1]}%;width:${p.el[2]}%"><img src="img/gpt/ch${n}-el.webp" alt="${p.alt}. Go to chapter ${roman[next-1]}"></a>`;
+ const fx=p.el[0]+p.el[2]/2;
+ return `<section id="ch${n}" class="view ch"><div class="stage" style="--glow:${glow[i]};--fx:${fx.toFixed(1)}"><div class="bgw">${[0,1,2].map(l=>`<img class="lay l${l}" src="img/gpt/layers/ch${n}-l${l}.webp" alt="">`).join('')}</div><div class="elw">${link}</div></div><div class="shade"></div><header class="chead"><p class="num">CHAPTER ${roman[i]}</p><h2>${titles[i]}</h2><p class="excerpt">${excerpts[i]}</p></header></section>`;
 }).join('');
 const body=document.body,home=document.getElementById('home');
 const secs=[...document.querySelectorAll('.ch')];
@@ -287,8 +295,21 @@ if(location.hash&&location.hash!=='#home'){cover.remove()}else{
  cover.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();cover.classList.add('open');body.classList.remove('covered');setTimeout(()=>cover.remove(),reduce?0:1400)});
 }
 setMode(mode);
+// paper theatre: layers follow the mouse, the front ones furthest (in cqw of the plate)
+const fine=matchMedia('(hover:hover) and (pointer:fine) and (min-aspect-ratio:6/5)');
+const depth={l0:.25,l1:.75,l2:1.5},elDepth=1.1;
+let px=0,py=0,cx=0,cy=0,pAnim=0;
+function stageNow(){const c=document.getElementById('cover');if(c&&!c.classList.contains('open'))return c.querySelector('.stage');return shown&&/^ch/.test(shown)?document.querySelector('#'+shown+' .stage'):null}
+function paint(){
+ pAnim=0;cx+=(px-cx)*.07;cy+=(py-cy)*.07;
+ const st=stageNow();
+ if(st){st.querySelectorAll('.lay').forEach(l=>{const d=depth[[...l.classList].find(c=>depth[c])];l.style.transform=`translate3d(${(-cx*d).toFixed(3)}cqw,${(-cy*d*.6).toFixed(3)}cqw,0)`});
+  const el=st.querySelector('.el');if(el)el.style.transform=`translate3d(${(-cx*elDepth).toFixed(3)}cqw,${(-cy*elDepth*.6).toFixed(3)}cqw,0)`}
+ if(Math.abs(px-cx)>.002||Math.abs(py-cy)>.002)pAnim=requestAnimationFrame(paint);
+}
+if(!reduce)addEventListener('mousemove',e=>{if(!fine.matches)return;px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1;if(!pAnim)pAnim=requestAnimationFrame(paint)},{passive:true});
 // warm the images so plates appear at once
-P.forEach((p,i)=>{const d=p.dir||'',a=new Image();a.src='img/'+d+p.bg;if(p.el){const b=new Image();b.src=`img/${d}ch${i+1}-el.webp`}});
+P.forEach((p,i)=>{[0,1,2].forEach(l=>{const a=new Image();a.src=`img/gpt/layers/ch${i+1}-l${l}.webp`});const b=new Image();b.src=`img/gpt/ch${i+1}-el.webp`});
 }
 </script>
 </body>
