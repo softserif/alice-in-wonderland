@@ -45,11 +45,43 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 .scroll .view{display:block}
 .scroll .ch{position:relative;inset:auto;height:100vh;height:100svh}
 .scroll .bgw,.scroll .elw{will-change:transform}
+/* storybook cover: a closed book; the pink rabbit opens it */
+#cover{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;perspective:1800px;transition:opacity .7s ease .9s}
+#cover.open{opacity:0;pointer-events:none}
+.book{position:relative;height:min(78vh,118vw);aspect-ratio:3/4;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
+#cover.open .book{transform:translateX(18%) scale(1.06)}
+.inside{position:absolute;inset:0;background:#fff;border-radius:2px 6px 6px 2px;display:grid;place-items:center;color:#000;font-size:min(2.6vh,3.6vw)}
+.front{position:absolute;inset:0;transform-origin:left center;transition:transform 1.1s cubic-bezier(.5,0,.2,1);transform-style:preserve-3d;border-radius:2px 6px 6px 2px;background:#1b1b1b;box-shadow:inset 10px 0 0 #0d0d0d,inset 12px 0 0 #2a2a2a,0 30px 60px #0009;overflow:hidden}
+#cover.open .front{transform:rotateY(-165deg)}
+.front>*{backface-visibility:hidden}
+.front img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame{position:absolute;inset:5% 6% 5% 9%;border:1px solid #606060;outline:1px solid #3a3a3a;outline-offset:6px;pointer-events:none}
+.ctitle{position:absolute;left:9%;right:6%;top:11%;text-align:center;color:#eee;font-size:min(4.6vh,6.6vw);line-height:1.12;font-weight:700}
+.ctitle small{display:block;font-weight:400;font-size:.42em;letter-spacing:.06em;color:#9a9a9a;margin-top:.9em}
+.cmoon{position:absolute;left:44%;top:48%;width:34%;aspect-ratio:111/127;border-radius:50%;background:#606060}
+.calice{position:absolute;left:14%;bottom:7%;width:30%}
+.crabbit{position:absolute;left:36%;top:46%;width:21%;cursor:pointer;display:block}
+.crabbit img{width:100%;display:block}
+.crabbit:focus-visible{outline:3px solid #ffd0e0;outline-offset:4px}
+.has-art .frame,.has-art .cmoon{display:none}
+body.covered{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.book,.front,#cover{transition:none}}
 @media (prefers-reduced-motion:reduce){.scroll .bgw,.scroll .elw{transform:none!important}.shade{display:none}}
 </style>
 </head>
 <body>
 
+<div id="cover" role="dialog" aria-label="Book cover">
+ <div class="book">
+  <div class="inside">Follow the colors.</div>
+  <div class="front" id="front">
+   <div class="frame"></div>
+   <div class="ctitle">Alice's Adventures<br>in Wonderland<small>Lewis Carroll</small></div>
+   <div class="cmoon"></div>
+   <a class="crabbit" href="#home" id="openBook"><img src="img/ch1-el.webp" alt="The White Rabbit. Open the book"></a>
+  </div>
+ </div>
+</div>
 <section id="home" class="view on">
  <h1>Alice's Adventures in Wonderland</h1>
  <p><br>Follow the colors.</p>
@@ -165,6 +197,13 @@ addEventListener('keydown',e=>{
 // keep the current plate in place if the window changes size
 addEventListener('resize',()=>{if(mode==='scroll'&&lastChap)goScroll(lastChap,false)});
 addEventListener('resize',req);
+// the cover: shown on every fresh visit; a Midjourney cover image at img/cover.webp replaces the drawn one when present
+const cover=document.getElementById('cover');
+if(location.hash&&location.hash!=='#home'){cover.remove()}else{
+ body.classList.add('covered');
+ const art=new Image();art.className='art';art.alt='';art.onload=()=>{document.getElementById('front').prepend(art);cover.classList.add('has-art')};art.src='img/cover.webp';
+ document.getElementById('openBook').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();cover.classList.add('open');body.classList.remove('covered');setTimeout(()=>cover.remove(),reduce?0:1700)});
+}
 setMode(mode);
 // warm the images so plates appear at once
 P.forEach((p,i)=>{const a=new Image();a.src='img/'+p.bg;if(p.el){const b=new Image();b.src=`img/ch${i+1}-el.webp`}});
