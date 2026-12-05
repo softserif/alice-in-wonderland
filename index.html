@@ -35,6 +35,8 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 .grid{position:absolute;inset:0;pointer-events:none;font-size:1.43cqw;color:var(--faint)}
 .grid span{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);line-height:1}
 .grid .cur{color:var(--cur)}
+/* the list inverts over the art: dark on white sky, light on black silhouettes */
+.grid{mix-blend-mode:difference}
 .shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 @media (max-aspect-ratio:6/5){
   .stage{width:100vw;height:54.25vw}
@@ -84,20 +86,20 @@ const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 const colX=[15.55,35.4,57.36,82.3],rowY=[16.6,22.0,27.4];
 // faint list colour per plate, and the colour of the blinking current chapter
 const dark='#333',grey='#888',light='#d4d4d4';
-// element: left, top, width as percent of the plate (measured from the recording)
+// element: left, top, width as percent of the plate (new Midjourney art, 2026-12-05; her originals are in img/original/)
 const P=[
- {bg:'ch1-bg.webp',faint:dark,cur:'#fff',el:[63.01,35.76,10.37],alt:'The White Rabbit'},
- {bg:'ch2-bg.webp',faint:light,cur:'#000',spot:[28.9,74.7,54.4,30],alt:'The pool of tears'},
- {bg:'ch3-bg.webp',faint:grey,cur:'#fff',el:[70.28,36.86,17.21],alt:'The Mouse'},
- {bg:'ch4-bg.webp',faint:grey,cur:'#fff',el:[58.95,39.40,17.44],alt:"Alice's hand"},
- {bg:'ch5-bg.webp',faint:grey,cur:'#fff',el:[58.23,56.10,27.90],alt:'The Caterpillar'},
- {bg:'ch6-bg.webp',faint:grey,cur:'#fff',el:[23.39,56.16,13.11],alt:'The baby'},
- {bg:'ch7-bg.webp',faint:dark,cur:'#fff',el:[59.77,66.39,20.64],alt:'The teapot and cups'},
- {bg:'ch8-bg.webp',faint:dark,cur:'#fff',el:[45.93,44.61,33.76],alt:'A gardener card'},
- {bg:'ch9-bg.webp',faint:light,cur:'#000',el:[64.21,41.6,20.55],alt:'The flamingo'},
- {bg:'ch10-bg.webp',faint:grey,cur:'#fff',el:[64.81,55.39,19.71],alt:'The lobster'},
- {bg:'ch11-bg.webp',faint:grey,cur:'#fff',el:[43.62,53.58,20.80],alt:'The Hatter'},
- {bg:'ch12-bg.gif',faint:dark,cur:dark,el:[69.37,21.21,17.52],alt:'The way back to the start'}];
+ {bg:'ch1-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[82.93,60.7,7.93],alt:'The White Rabbit'},
+ {bg:'ch2-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[14.66,36.37,67.58],alt:'The pool of tears'},
+ {bg:'ch3-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[51.33,26.08,30.33],alt:'The Mouse'},
+ {bg:'ch4-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[50.7,0.0,49.24],alt:'Alice\'s giant hand'},
+ {bg:'ch5-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[60.98,6.67,31.47],alt:'The Caterpillar'},
+ {bg:'ch6-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[48.6,44.91,8.06],alt:'The baby turning into a pig'},
+ {bg:'ch7-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[21.83,38.95,46.19],alt:'The teapot'},
+ {bg:'ch8-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[30.27,13.1,43.78],alt:'The rose tree'},
+ {bg:'ch9-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[14.21,59.77,13.77],alt:'The flamingo'},
+ {bg:'ch10-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[27.41,40.0,18.15],alt:'The Mock Turtle'},
+ {bg:'ch11-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[57.04,23.16,16.88],alt:'The yellow lady in court'},
+ {bg:'ch12-bg.webp',faint:'#8a8a8a',cur:'#fff',el:[0.13,0.0,85.28],alt:'The flying cards, back to the start'}];
 const plates=document.getElementById('plates');
 plates.innerHTML=P.map((p,i)=>{
  const n=i+1,next=n%12+1;
@@ -155,6 +157,16 @@ function setMode(m,keep){
  if(m==='click'){bgws.concat(elws).forEach(e=>e.style.transform='');shades.forEach(e=>e.style.opacity=0);showClick()}
  else{document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));const t=keep||idFromHash();lastChap=t==='home'?null:t;goScroll(t,false);frame()}
 }
+// only the coloured pixels of an element count: clicks on its transparent box are ignored
+const hitCv=document.createElement('canvas'),hitCx=hitCv.getContext('2d',{willReadFrequently:true});
+function onColour(img,e){
+ if(!img.naturalWidth)return true;
+ const r=img.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*img.naturalWidth),y=Math.floor((e.clientY-r.top)/r.height*img.naturalHeight);
+ if(hitCv.width!==img.naturalWidth||hitCv.dataset.src!==img.src){hitCv.width=img.naturalWidth;hitCv.height=img.naturalHeight;hitCx.drawImage(img,0,0);hitCv.dataset.src=img.src}
+ try{return hitCx.getImageData(x,y,1,1).data[3]>40}catch(_){return true}
+}
+document.addEventListener('click',e=>{const img=e.target.closest('.el img');if(img&&!onColour(img,e)){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('mousemove',e=>{const img=e.target.closest&&e.target.closest('.el img');if(img)img.parentElement.style.cursor=onColour(img,e)?'pointer':'default'},{passive:true});
 // a click on a coloured element, or START: in scroll mode glide there instead of jumping
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');if(!a||mode!=='scroll')return;
