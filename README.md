@@ -1,6 +1,6 @@
 # Alice's Adventures in Wonderland
 
-An interactive story site that opens on a storybook cover (click the pink rabbit). each of the twelve chapters of Lewis Carroll's book is one illustrated screen in black, grey and white, with one pastel element. Follow the colors: clicking the colored element scrolls down to the next chapter, and chapter XII loops back to the start. Free scrolling is turned off, so the colors are the only way through.
+An interactive story site that opens on a cover scene (click the pink rabbit). each of the twelve chapters of Lewis Carroll's book is one illustrated screen in black, grey and white, with one pastel element. Follow the colors: clicking the colored element scrolls down to the next chapter, and chapter XII loops back to the start. Free scrolling is turned off, so the colors are the only way through.
 
 Originally made by Christina Wang in 2021; rebuilt in 2026 from the original images and a screen recording.
 
