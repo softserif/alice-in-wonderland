@@ -10,7 +10,7 @@
    PICTURE her silhouette plates, full screen, with her pastel element on top
    COLOUR black, grey and white plates; pastel pink, peach, mint and butter elements
    TYPE Times, as in the original
-   LAYOUT plate covers the window at 16:9; chapter name and a short excerpt in a card at the top left.
+   LAYOUT plate covers the window at 16:9; chapter name at the top left, excerpt at the bottom centre, plain text (no box).
    Scroll mode: the plates sit one under the next; a click on the colour scrolls the page down to the next plate, its element moving faster than its background.
    Free scrolling is blocked past the home page: the colours are the only way on */
 html,body{margin:0;height:100%;background:#000}
@@ -31,10 +31,11 @@ body{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#fff;ove
 .el.on{cursor:pointer}
 .el:focus-visible{outline:3px solid #ffd0e0;outline-offset:-6px}
 /* top left: the chapter's number and name, and a few lines from it */
-.chead{position:absolute;left:3vw;top:3.2vh;z-index:2;width:min(30vw,430px);box-sizing:border-box;padding:1.1em 1.35em 1.2em;background:rgba(0,0,0,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;pointer-events:none;font-size:clamp(13px,.98vw,17px)}
+.chead{position:absolute;inset:0;z-index:2;box-sizing:border-box;padding:3.2vh 3vw;color:#fff;pointer-events:none;font-size:clamp(13px,.98vw,17px);text-shadow:0 0 2px #000,0 0 5px #000,0 0 12px rgba(0,0,0,.95),0 0 26px rgba(0,0,0,.85),0 0 44px rgba(0,0,0,.6)}
 .chead .num{margin:0;font-size:.78em;letter-spacing:.32em}
-.chead h2{margin:.25em 0 .7em;font-size:2.05em;font-weight:normal;line-height:1.08}
-.chead .excerpt{margin:0;line-height:1.5}
+.chead h2{margin:.25em 0 0;font-size:2.05em;font-weight:normal;line-height:1.08;max-width:min(34vw,480px)}
+.chead .excerpt{position:absolute;left:50%;bottom:4.5vh;transform:translateX(-50%);width:min(62vw,900px);margin:0;text-align:center;line-height:1.45;font-size:1.08em}
+body.light .chead{color:#000;text-shadow:0 0 2px #fff,0 0 5px #fff,0 0 12px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.85),0 0 44px rgba(255,255,255,.6)}
 /* every plate in one long page; only a click on a colour moves it */
 :root:has(body.scroll){scrollbar-width:none}
 .scroll::-webkit-scrollbar,:root:has(body.scroll)::-webkit-scrollbar{display:none}
@@ -79,7 +80,7 @@ body.light #homeLink{color:#000}
 /* phones and tall windows: the plate fills the height and slides sideways so its coloured object is on screen */
 @media (max-aspect-ratio:6/5){
   .stage{width:177.78vh;height:100vh;top:0;transform:none;left:clamp(calc(100vw - 177.78vh),calc(50vw - var(--fx,50) * 1.7778vh),0px)}
-  .chead{left:4vw;right:4vw;top:2.5vh;width:auto;font-size:13px;padding:.9em 1.1em}
+  .chead{font-size:13px;padding:2.5vh 5vw}.chead h2{max-width:70vw}.chead .excerpt{width:90vw;bottom:5vh}
   .chead h2{font-size:1.65em}
   #cover .stage,#contents .stage{left:clamp(calc(100vw - 177.78vh),calc(50vw - 50 * 1.7778vh),0px)}
   .toc{position:fixed;width:84vw;top:50%}
@@ -87,7 +88,7 @@ body.light #homeLink{color:#000}
   .map{grid-template-columns:1fr;row-gap:1.6vw}.map button{font-size:3.3vw;gap:2.4vw}.map img{width:7vw;height:7vw}.map .r{width:7vw}
   .toc .note{font-size:3.2vw;margin-top:4vw}.toc .go{font-size:3.4vw;margin-top:3vw}
   #homeLink{top:20px;right:5vw}
-  .chead{top:52px}
+  .chead{padding-top:52px}
   .ctitle{position:fixed;left:6vw;top:50%;width:88vw;transform:translateY(-50%);text-shadow:0 0 3vw rgba(0,0,0,.6)}
   .ctitle h2{font-size:10vw}
   .ctitle .by{font-size:3.2vw;margin-top:2.5vw}
